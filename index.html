@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Webtoon Sheet Generator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
+      color: #e8e8e8;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Malgun Gothic', sans-serif;
+      padding: 40px 20px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #888;
+      letter-spacing: 2px;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.3s ease;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      color: #fff;
+    }
+
+    .label {
+      display: block;
+      font-size: 13px;
+      color: #aaa;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .input {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: #667eea;
+    }
+
+    .textarea {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      min-height: 200px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .btn {
+      padding: 14px 32px;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      padding: 14px 32px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.05);
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    .btn-refresh {
+      padding: 10px 20px;
+      background: rgba(102, 126, 234, 0.2);
+      border: 1px solid rgba(102, 126, 234, 0.3);
+      border-radius: 8px;
+      color: #667eea;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-refresh:hover {
+      background: rgba(102, 126, 234, 0.3);
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .option-btn {
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: #ccc;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .option-btn:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .option-btn.selected {
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      border: 1px solid transparent;
+      color: #fff;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(102, 126, 234, 0.2);
+      border-radius: 20px;
+      font-size: 12px;
+      color: #667eea;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 32px;
+      gap: 16px;
+    }
+
+    .char-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .char-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .char-name {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .char-desc {
+      font-size: 13px;
+      color: #888;
+      margin-top: 8px;
+    }
+
+    .attr-row {
+      display: flex;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .attr-row:last-child {
+      border-bottom: none;
+    }
+
+    .attr-label {
+      width: 100px;
+      font-size: 13px;
+      color: #888;
+      flex-shrink: 0;
+    }
+
+    .attr-value {
+      flex: 1;
+      font-size: 14px;
+      color: #fff;
+      cursor: pointer;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .attr-value:hover {
+      background: rgba(102, 126, 234, 0.2);
+    }
+
+    .age-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .age-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .age-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .age-input {
+      width: 70px;
+      padding: 8px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 14px;
+      text-align: center;
+      outline: none;
+    }
+
+    .age-input:focus {
+      border-color: #667eea;
+    }
+
+    .code-block {
+      background: rgba(0,0,0,0.3);
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 12px;
+    }
+
+    .summary-block {
+      background: rgba(102, 126, 234, 0.1);
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+
+    .api-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 24px;
+    }
+
+    .api-box.connected {
+      background: rgba(76, 175, 80, 0.1);
+      border-color: rgba(76, 175, 80, 0.3);
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: #1a1a2e;
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 500px;
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.1);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal.hidden {
+      display: none;
+    }
+
+    .step.hidden {
+      display: none;
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .flex-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .flex-1 {
+      flex: 1;
+    }
+
+    .mb-8 { margin-bottom: 8px; }
+    .mb-16 { margin-bottom: 16px; }
+    .mb-24 { margin-bottom: 24px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+
+    .info-box {
+      background: rgba(102, 126, 234, 0.1);
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .info-box ol {
+      margin: 0;
+      padding-left: 20px;
+      color: #ccc;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .link-btn {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+      color: #667eea;
+      text-decoration: none;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .scene-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .scene-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #667eea;
+      margin-bottom: 8px;
+    }
+
+    .scene-desc {
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .copy-notice {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #667eea;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 1000;
+    }
+
+    .copy-notice.show {
+      opacity: 1;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.1);
+      margin: 24px 0;
+    }
+
+    .result-section {
+      margin-bottom: 32px;
+    }
+
+    .result-section h3 {
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+
+    .tip-box {
+      background: rgba(255, 193, 7, 0.1);
+      border: 1px solid rgba(255, 193, 7, 0.3);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #ffc107;
+    }
+
+    .art-style-card {
+      padding: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .art-style-card:hover {
+      background: rgba(255,255,255,0.08);
+    }
+
+    .art-style-card.selected {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+      border-color: #667eea;
+    }
+
+    .art-style-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .art-style-desc {
+      font-size: 12px;
+      color: #aaa;
+      margin-bottom: 8px;
+      line-height: 1.5;
+    }
+
+    .art-style-genre {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .genre-tag {
+      padding: 2px 8px;
+      background: rgba(102, 126, 234, 0.2);
+      border-radius: 10px;
+      font-size: 11px;
+      color: #667eea;
+    }
+
+    .art-style-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .style-label {
+      background: rgba(102, 126, 234, 0.15);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #8899ee;
+      margin-top: 8px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Webtoon Sheet Generator</h1>
+      <p class="subtitle">AI 자동 추천 캐릭터 시트</p>
+    </header>
+
+    <div id="progress-container" class="progress-bar hidden">
+      <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+    </div>
+
+    <!-- Step 0: 시작 -->
+    <div id="step-0" class="card step">
+      <h2 class="card-title">시작하기</h2>
+      <div id="api-box" class="api-box">
+        <div>
+          <p style="margin: 0; font-size: 15px; color: #fff;">Gemini API</p>
+          <p id="api-status" style="margin: 4px 0 0; font-size: 13px; color: #888;">대본 분석을 위해 API 연결이 필요합니다</p>
+        </div>
+        <button id="api-connect-btn" class="btn" onclick="showApiModal()">API 연결</button>
+      </div>
+      <button id="start-btn" class="btn" style="width: 100%;" disabled onclick="goToStep(1)">프로젝트 시작</button>
+    </div>
+
+    <!-- Step 1: 대본 입력 -->
+    <div id="step-1" class="card step hidden">
+      <h2 class="card-title">주제 선택 & 대본 입력</h2>
+      
+      <div class="section">
+        <label class="label">장르 선택</label>
+        <div id="genre-grid" class="option-grid"></div>
+        <input type="text" id="custom-genre" class="input mt-16" placeholder="직접 입력 (커스텀 장르)" oninput="clearGenreSelection()">
+      </div>
+
+      <div class="section">
+        <label class="label">대본 입력</label>
+        <textarea id="script-input" class="textarea" placeholder="웹툰/애니메이션 대본을 붙여넣으세요.&#10;&#10;AI가 자동으로 분석해서:&#10;- 캐릭터 외모 (나이, 헤어, 눈, 코, 입, 옷)&#10;- 필요한 배경&#10;- 필요한 아이템&#10;을 추천해드립니다!"></textarea>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goToStep(0)">이전</button>
+        <button id="analyze-btn" class="btn" onclick="analyzeScript()">AI 분석 시작</button>
+      </div>
+    </div>
+
+    <!-- Step 2: 로딩 -->
+    <div id="step-loading" class="card step hidden">
+      <div class="loading">
+        <div class="loading-spinner"></div>
+        <p style="color: #aaa;">AI가 대본을 분석하고 있습니다...</p>
+        <p style="color: #666; font-size: 13px; margin-top: 8px;">캐릭터, 배경, 아이템을 자동으로 추천합니다</p>
+      </div>
+    </div>
+
+    <!-- Step 2: 캐릭터 확인/수정 -->
+    <div id="step-2" class="card step hidden">
+      <div class="flex-row mb-24" style="justify-content: space-between;">
+        <h2 class="card-title" style="margin-bottom: 0;">캐릭터 확인 및 수정</h2>
+        <button class="btn-refresh" onclick="regenerateCharacters()">다시 추천</button>
+      </div>
+      <div class="tip-box">
+        AI가 추천한 설정입니다. 수정하고 싶은 항목을 클릭하세요! "다시 추천" 버튼을 누르면 새로운 스타일로 추천받습니다.
+      </div>
+      <div id="character-edit-list"></div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goToStep(1)">이전</button>
+        <button class="btn" onclick="goToStep(3)">배경 확인</button>
+      </div>
+    </div>
+
+    <!-- Step 3: 배경 확인/수정 -->
+    <div id="step-3" class="card step hidden">
+      <div class="flex-row mb-24" style="justify-content: space-between;">
+        <h2 class="card-title" style="margin-bottom: 0;">배경 확인 및 수정</h2>
+        <button class="btn-refresh" onclick="regenerateBackgrounds()">다시 추천</button>
+      </div>
+      <div class="tip-box">
+        AI가 대본에서 추출한 배경입니다. 어떤 장면에서 사용되는지 함께 표시됩니다.
+      </div>
+      <div id="background-list"></div>
+      <div class="mt-16">
+        <label class="label">배경 추가 (Enter로 추가, 영어로 입력)</label>
+        <input type="text" id="add-bg-input" class="input" placeholder="예: secret underground cave" onkeydown="if(event.key==='Enter')addBackground()">
+      </div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goToStep(2)">이전</button>
+        <button class="btn" onclick="goToStep(4)">아이템 확인</button>
+      </div>
+    </div>
+
+    <!-- Step 4: 아이템 확인/수정 -->
+    <div id="step-4" class="card step hidden">
+      <div class="flex-row mb-24" style="justify-content: space-between;">
+        <h2 class="card-title" style="margin-bottom: 0;">아이템 확인 및 수정</h2>
+        <button class="btn-refresh" onclick="regenerateItems()">다시 추천</button>
+      </div>
+      <div class="tip-box">
+        AI가 대본에서 추출한 아이템입니다. 어떤 장면에서 사용되는지 함께 표시됩니다.
+      </div>
+      <div id="item-list"></div>
+      <div class="mt-16">
+        <label class="label">아이템 추가 (Enter로 추가, 영어로 입력)</label>
+        <input type="text" id="add-item-input" class="input" placeholder="예: legendary magic sword" onkeydown="if(event.key==='Enter')addItem()">
+      </div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goToStep(3)">이전</button>
+        <button class="btn" onclick="goToStep(5)">그림체 선택</button>
+      </div>
+    </div>
+
+    <!-- Step 5: 그림체 -->
+    <div id="step-5" class="card step hidden">
+      <h2 class="card-title">그림체 스타일 선택</h2>
+      <p style="color: #888; font-size: 14px; margin-bottom: 24px;">
+        모든 시트에 적용될 통일된 그림체를 선택하세요. 선택한 스타일이 모든 프롬프트에 반영됩니다!
+      </p>
+      <div id="art-style-grid" class="art-style-grid"></div>
+      <div class="mt-24">
+        <label class="label">커스텀 그림체 (영어로 입력)</label>
+        <input type="text" id="custom-art-style" class="input" placeholder="예: soft watercolor style with warm pastel colors" oninput="clearArtStyleSelection()">
+      </div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goToStep(4)">이전</button>
+        <button class="btn" onclick="goToStep(6)">시트 생성</button>
+      </div>
+    </div>
+
+    <!-- Step 6: 최종 출력 -->
+    <div id="step-6" class="card step hidden">
+      <h2 class="card-title">최종 캐릭터 시트</h2>
+      <div id="selected-style-display" style="margin-bottom: 16px;"></div>
+      <div class="flex-row mb-24" style="flex-wrap: wrap;">
+        <button class="btn" onclick="copyFullSheet()">전체 시트 복사 (한글+영어)</button>
+        <button class="btn-secondary" onclick="downloadJson()">JSON 다운로드</button>
+      </div>
+      <div id="final-output"></div>
+      <div class="nav-buttons">
+        <button class="btn-secondary" onclick="goToStep(5)">이전</button>
+        <button class="btn" onclick="resetAll(); goToStep(0)">새 프로젝트</button>
+      </div>
+    </div>
+
+    <!-- API Modal -->
+    <div id="api-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3 style="margin-top: 0; margin-bottom: 24px; font-size: 20px;">Gemini API 연결</h3>
+        
+        <p style="color: #aaa; font-size: 14px; line-height: 1.6; margin-bottom: 16px;">
+          Google AI Studio에서 무료로 API 키를 발급받을 수 있습니다.
+        </p>
+
+        <div class="info-box">
+          <p style="font-size: 14px; margin-bottom: 12px; color: #fff;">발급 방법:</p>
+          <ol>
+            <li>아래 링크로 Google AI Studio 접속</li>
+            <li>Google 계정으로 로그인</li>
+            <li>"Get API Key" 클릭</li>
+            <li>"Create API Key" 선택</li>
+            <li>생성된 키를 복사</li>
+          </ol>
+        </div>
+
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="link-btn">
+          Google AI Studio 바로가기
+        </a>
+
+        <label class="label">API 키 입력</label>
+        <input type="password" id="api-key-input" class="input mb-16" placeholder="AIza...">
+
+        <div class="flex-row">
+          <button class="btn-secondary flex-1" onclick="hideApiModal()">취소</button>
+          <button class="btn flex-1" onclick="connectApi()">연결하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attribute Edit Modal -->
+    <div id="attr-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3 id="attr-modal-title" style="margin-top: 0; margin-bottom: 24px; font-size: 18px;"></h3>
+        <div id="attr-modal-options" class="option-grid"></div>
+        <div class="mt-16">
+          <label class="label">직접 입력</label>
+          <input type="text" id="attr-modal-custom" class="input" placeholder="원하는 값 입력">
+        </div>
+        <div class="flex-row mt-24">
+          <button class="btn-secondary flex-1" onclick="hideAttrModal()">취소</button>
+          <button class="btn flex-1" onclick="confirmAttrModal()">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Copy Notice -->
+    <div id="copy-notice" class="copy-notice">복사되었습니다!</div>
+  </div>
+
+  <script>
+    // 데이터
+    const OPTIONS = {
+      genres: ['무협', '로맨스', '판타지', 'SF', '학원물', '스릴러', '일상', '코미디', '액션', '드라마', '공포', '역사물'],
+      hairLength: ['대머리', '스킨헤드', '아주 짧은 머리', '짧은 머리', '귀 덮는 길이', '어깨 길이', '가슴 길이', '허리 길이', '엉덩이 길이', '무릎 이하'],
+      hairStyle: ['직모 (생머리)', '웨이브', '강한 파마', '곱슬머리', '포니테일', '트윈테일', '업스타일', '반묶음', '땋은 머리', '삭발'],
+      hairColor: ['검은색', '갈색', '금발', '빨간색', '은색/회색', '흰색', '파란색', '분홍색', '보라색', '초록색'],
+      eyeShape: ['둥근 눈', '긴 눈', '처진 눈', '올라간 눈', '반개 눈', '큰 눈', '작은 눈', '날카로운 눈', '부드러운 눈', '이형동색'],
+      eyeColor: ['검은색', '갈색', '파란색', '초록색', '회색', '금색', '빨간색', '보라색', '오드아이', '무채색'],
+      noseShape: ['작은 코', '높은 코', '둥근 코', '날카로운 코', '넓은 코', '들창코', '매부리코', '일자 코', '짧은 코', '긴 코'],
+      mouthShape: ['얇은 입술', '두꺼운 입술', '하트 모양', '넓은 입', '작은 입', '웃는 입', '일자 입', '입꼬리 올라감', '입꼬리 내려감', '도톰한 아랫입술'],
+      clothingStyle: ['누더기/낡은 옷', '비단옷/고급 한복', '현대 캐주얼', '정장/수트', '교복', '무협 도복', '갑옷/전투복', '드레스/예복', '운동복', '잠옷/홈웨어', 'SF 슈트', '마법사 로브'],
+      // 20개 그림체 스타일
+      artStyles: [
+        { 
+          name: '깔끔한 선화', 
+          desc: '얇고 정교한 선으로 그린 깔끔한 스타일. 캐릭터 외곽선이 선명하고 음영이 최소화됨.',
+          prompt: 'clean lineart style, thin precise lines, minimal shading, sharp outlines, crisp edges',
+          genres: ['로맨스', '일상', '학원물']
+        },
+        { 
+          name: '굵은 선화', 
+          desc: '두껍고 강렬한 외곽선으로 캐릭터가 강조됨. 대비가 강하고 임팩트 있는 느낌.',
+          prompt: 'bold thick outline style, strong contrast, graphic novel aesthetic, heavy linework, striking visuals',
+          genres: ['액션', '무협', '스릴러']
+        },
+        { 
+          name: '수채화풍', 
+          desc: '물감이 번지는 듯한 부드러운 색감. 몽환적이고 감성적인 분위기 연출.',
+          prompt: 'watercolor painting style, soft bleeding edges, flowing colors, painted texture, artistic brushwork',
+          genres: ['로맨스', '판타지', '드라마']
+        },
+        { 
+          name: '셀 애니메이션', 
+          desc: '일본 애니메이션 스타일. 또렷한 색 구분과 날카로운 그림자가 특징.',
+          prompt: 'cel-shaded anime style, flat colors with sharp shadows, Japanese animation aesthetic, vibrant colors',
+          genres: ['학원물', '판타지', '액션', '코미디']
+        },
+        { 
+          name: '반실사', 
+          desc: '실제 인물처럼 디테일한 표현. 피부 질감과 조명이 사실적.',
+          prompt: 'semi-realistic style, detailed rendering, soft natural lighting, realistic proportions, subtle textures',
+          genres: ['드라마', '스릴러', '로맨스', '역사물']
+        },
+        { 
+          name: '미니멀/플랫', 
+          desc: '단순한 도형과 제한된 색상. 현대적이고 세련된 느낌.',
+          prompt: 'minimalist flat design style, simple geometric shapes, limited color palette, modern clean aesthetic',
+          genres: ['일상', '코미디']
+        },
+        { 
+          name: '빈티지/레트로', 
+          desc: '오래된 만화나 포스터 느낌. 바랜 색감과 거친 질감이 특징.',
+          prompt: 'vintage retro illustration style, muted faded colors, grain texture, nostalgic old print aesthetic',
+          genres: ['역사물', '드라마', '코미디']
+        },
+        { 
+          name: '다이나믹 액션', 
+          desc: '속도감 있는 동작선과 역동적인 앵글. 움직임이 살아있는 느낌.',
+          prompt: 'dynamic action style, motion blur lines, dramatic camera angles, speed effects, intense energy, kinetic',
+          genres: ['액션', '무협', 'SF', '스릴러']
+        },
+        { 
+          name: '소프트/파스텔', 
+          desc: '부드러운 파스텔 색상과 몽환적인 분위기. 따뜻하고 포근한 느낌.',
+          prompt: 'soft pastel color style, dreamy atmosphere, gentle gradients, warm cozy tones, ethereal glow',
+          genres: ['로맨스', '일상', '판타지']
+        },
+        { 
+          name: '다크/그리티', 
+          desc: '어둡고 거친 분위기. 강한 그림자와 높은 대비로 긴장감 표현.',
+          prompt: 'dark gritty noir style, heavy shadows, dramatic high contrast, moody atmosphere, intense darkness',
+          genres: ['스릴러', '공포', '액션', '드라마']
+        },
+        { 
+          name: '만화/코믹', 
+          desc: '미국 코믹북 스타일. 선명한 색상과 극적인 명암 처리.',
+          prompt: 'American comic book style, bold primary colors, dramatic shading, superhero aesthetic, dynamic poses',
+          genres: ['액션', 'SF', '판타지']
+        },
+        { 
+          name: '치비/SD', 
+          desc: '2~3등신의 귀여운 캐릭터. 큰 머리와 작은 몸이 특징.',
+          prompt: 'chibi SD style, super deformed cute proportions, big head small body, adorable kawaii aesthetic',
+          genres: ['코미디', '일상', '판타지']
+        },
+        { 
+          name: '유화풍', 
+          desc: '유화 그림처럼 두꺼운 붓터치와 깊은 색감. 고전적이고 무게감 있음.',
+          prompt: 'oil painting style, thick brushstrokes, rich deep colors, classical fine art aesthetic, textured canvas',
+          genres: ['역사물', '판타지', '드라마']
+        },
+        { 
+          name: '네온/사이버펑크', 
+          desc: '형광 네온 색상과 미래적 느낌. 어두운 배경에 빛나는 색상 대비.',
+          prompt: 'neon cyberpunk style, glowing fluorescent colors, futuristic aesthetic, dark background with bright lights',
+          genres: ['SF', '액션', '스릴러']
+        },
+        { 
+          name: '잉크/수묵화', 
+          desc: '동양 수묵화 스타일. 먹의 농담과 여백의 미가 특징.',
+          prompt: 'ink wash painting style, East Asian brush art, varying ink density, elegant white space, traditional sumi-e',
+          genres: ['무협', '역사물', '판타지']
+        },
+        { 
+          name: '스케치/드로잉', 
+          desc: '연필 스케치 느낌. 미완성의 매력과 자연스러운 선.',
+          prompt: 'pencil sketch drawing style, rough natural lines, unfinished artistic charm, graphite texture, hand-drawn feel',
+          genres: ['드라마', '로맨스', '일상']
+        },
+        { 
+          name: '팝아트', 
+          desc: '앤디 워홀 스타일의 대중문화 아트. 원색과 반복 패턴이 특징.',
+          prompt: 'pop art style, bold primary colors, halftone dots, Andy Warhol aesthetic, graphic bold design',
+          genres: ['코미디', '액션']
+        },
+        { 
+          name: '글로우/발광', 
+          desc: '캐릭터나 효과가 빛나는 스타일. 마법이나 초능력 표현에 적합.',
+          prompt: 'glowing luminous style, magical light effects, radiant aura, ethereal shine, light bloom effects',
+          genres: ['판타지', 'SF', '액션']
+        },
+        { 
+          name: '픽셀아트', 
+          desc: '도트 그래픽 스타일. 레트로 게임 느낌의 픽셀 표현.',
+          prompt: 'pixel art style, retro 16-bit game aesthetic, dotted graphics, nostalgic video game look, crisp pixels',
+          genres: ['코미디', 'SF', '액션']
+        },
+        { 
+          name: '몽환/환상', 
+          desc: '꿈속 같은 비현실적 분위기. 흐릿한 경계와 신비로운 색감.',
+          prompt: 'dreamy fantasy style, surreal ethereal atmosphere, soft blurred edges, mystical colors, otherworldly feel',
+          genres: ['판타지', '로맨스', '공포']
+        }
+      ]
+    };
+
+    // 완전한 한글-영어 번역 맵 (다양한 형식 지원)
+    const TRANSLATIONS = {
+      // 머리 길이
+      '대머리': 'bald head',
+      '스킨헤드': 'shaved head buzzcut',
+      '아주 짧은 머리': 'very short cropped hair',
+      '짧은 머리': 'short hair',
+      '귀 덮는 길이': 'ear-length hair',
+      '어깨 길이': 'shoulder-length hair',
+      '가슴 길이': 'chest-length long hair',
+      '허리 길이': 'waist-length very long hair',
+      '엉덩이 길이': 'hip-length extremely long hair',
+      '무릎 이하': 'floor-length super long hair',
+      
+      // 머리 스타일
+      '직모 (생머리)': 'straight sleek hair',
+      '직모': 'straight hair',
+      '생머리': 'straight sleek hair',
+      '웨이브': 'wavy hair',
+      '강한 파마': 'tight curly permed hair',
+      '곱슬머리': 'natural curly hair',
+      '포니테일': 'ponytail hairstyle',
+      '트윈테일': 'twintails pigtails',
+      '업스타일': 'updo elegant hairstyle',
+      '반묶음': 'half-up half-down hairstyle',
+      '땋은 머리': 'braided hair',
+      '삭발': 'buzz cut shaved head',
+      
+      // 머리 색상
+      '검은색': 'black',
+      '갈색': 'brown',
+      '금발': 'blonde golden',
+      '빨간색': 'red',
+      '은색/회색': 'silver gray',
+      '은색·회색': 'silver gray',
+      '은색': 'silver',
+      '회색': 'gray',
+      '흰색': 'white',
+      '파란색': 'blue',
+      '분홍색': 'pink',
+      '보라색': 'purple violet',
+      '초록색': 'green',
+      
+      // 눈 모양
+      '둥근 눈': 'round eyes',
+      '긴 눈': 'almond-shaped elongated eyes',
+      '처진 눈': 'droopy downturned eyes',
+      '올라간 눈': 'upturned cat eyes',
+      '반개 눈': 'half-lidded sleepy eyes',
+      '큰 눈': 'large wide eyes',
+      '작은 눈': 'small narrow eyes',
+      '날카로운 눈': 'sharp piercing eyes',
+      '부드러운 눈': 'soft gentle eyes',
+      '이형동색': 'heterochromia different colored eyes',
+      
+      // 눈 색상
+      '금색': 'golden amber eyes',
+      '오드아이': 'heterochromia odd-eyes',
+      '무채색': 'pale gray colorless eyes',
+      
+      // 코 모양
+      '작은 코': 'small petite nose',
+      '높은 코': 'high bridge prominent nose',
+      '둥근 코': 'round button nose',
+      '날카로운 코': 'sharp pointed nose',
+      '넓은 코': 'wide broad nose',
+      '들창코': 'upturned snub nose',
+      '매부리코': 'aquiline hooked nose',
+      '일자 코': 'straight nose',
+      '짧은 코': 'short nose',
+      '긴 코': 'long nose',
+      
+      // 입 모양
+      '얇은 입술': 'thin lips',
+      '두꺼운 입술': 'full thick lips',
+      '하트 모양': 'heart-shaped cupid bow lips',
+      '넓은 입': 'wide mouth',
+      '작은 입': 'small delicate mouth',
+      '웃는 입': 'smiling upturned lips',
+      '일자 입': 'straight neutral lips',
+      '입꼬리 올라감': 'upturned mouth corners',
+      '입꼬리 내려감': 'downturned mouth corners',
+      '도톰한 아랫입술': 'plump full lower lip',
+      
+      // 옷 스타일
+      '누더기/낡은 옷': 'tattered ragged worn clothes',
+      '누더기·낡은 옷': 'tattered ragged worn clothes',
+      '누더기': 'tattered ragged clothes',
+      '낡은 옷': 'worn old clothes',
+      '비단옷/고급 한복': 'luxurious silk hanbok traditional Korean clothing',
+      '비단옷·고급 한복': 'luxurious silk hanbok traditional Korean clothing',
+      '비단옷': 'silk luxurious clothing',
+      '고급 한복': 'elegant traditional Korean hanbok',
+      '현대 캐주얼': 'modern casual contemporary clothes',
+      '정장/수트': 'formal business suit',
+      '정장·수트': 'formal business suit',
+      '정장': 'formal suit',
+      '수트': 'business suit',
+      '교복': 'school uniform',
+      '무협 도복': 'martial arts wuxia robes traditional Chinese clothing',
+      '갑옷/전투복': 'armor battle gear combat suit',
+      '갑옷·전투복': 'armor battle gear combat suit',
+      '갑옷': 'armor plate mail',
+      '전투복': 'combat battle suit',
+      '드레스/예복': 'elegant formal dress gown',
+      '드레스·예복': 'elegant formal dress gown',
+      '드레스': 'dress gown',
+      '예복': 'formal ceremonial attire',
+      '운동복': 'sportswear athletic clothes',
+      '잠옷/홈웨어': 'pajamas sleepwear comfortable loungewear',
+      '잠옷·홈웨어': 'pajamas sleepwear comfortable loungewear',
+      '잠옷': 'pajamas sleepwear',
+      '홈웨어': 'loungewear home clothes',
+      'SF 슈트': 'sci-fi futuristic bodysuit high-tech armor',
+      '마법사 로브': 'wizard mage robe magical cloak',
+      
+      // 장르
+      '무협': 'wuxia martial arts',
+      '로맨스': 'romance',
+      '판타지': 'fantasy',
+      'SF': 'science fiction',
+      '학원물': 'school life',
+      '스릴러': 'thriller',
+      '일상': 'slice of life',
+      '코미디': 'comedy',
+      '액션': 'action',
+      '드라마': 'drama',
+      '공포': 'horror',
+      '역사물': 'historical period',
+      
+      // 성별
+      '남성': 'male',
+      '여성': 'female',
+      
+      // 시점
+      '과거': 'past',
+      '현재': 'present',
+      '미래': 'future',
+      
+      // 역할
+      '주인공': 'protagonist main character',
+      '조연': 'supporting character',
+      '악역': 'antagonist villain',
+      '히로인': 'heroine female lead',
+      '멘토': 'mentor wise guide',
+      '라이벌': 'rival competitor'
+    };
+
+    // 상태
+    let apiKey = '';
+    let apiConnected = false;
+    let selectedGenre = '';
+    let characters = [];
+    let backgrounds = [];
+    let items = [];
+    let selectedArtStyle = null;
+    let currentAttrEdit = null;
+
+    // 한글을 영어로 변환하는 함수 (개선됨)
+    function translateToEnglish(koreanText) {
+      if (!koreanText) return '';
+      
+      // 직접 매칭 시도
+      if (TRANSLATIONS[koreanText]) {
+        return TRANSLATIONS[koreanText];
+      }
+      
+      // 다양한 구분자로 분리하여 시도
+      const separators = ['/', '·', ' · ', ', ', ','];
+      for (const sep of separators) {
+        if (koreanText.includes(sep)) {
+          const parts = koreanText.split(sep).map(p => p.trim());
+          const translated = parts.map(p => TRANSLATIONS[p] || p).join(' ');
+          // 모든 파트가 번역되었는지 확인
+          if (!parts.some(p => /[가-힣]/.test(TRANSLATIONS[p] || p))) {
+            return translated;
+          }
+        }
+      }
+      
+      // 부분 매칭 시도 (키워드 포함 여부)
+      for (const [korean, english] of Object.entries(TRANSLATIONS)) {
+        if (koreanText.includes(korean) || korean.includes(koreanText)) {
+          return english;
+        }
+      }
+      
+      // 영어가 이미 포함되어 있으면 그대로 반환
+      if (/^[a-zA-Z\s\-,]+$/.test(koreanText)) {
+        return koreanText;
+      }
+      
+      // 매칭 실패시 빈 문자열 반환 (한글이 프롬프트에 들어가지 않도록)
+      console.warn('Translation not found:', koreanText);
+      return '';
+    }
+
+    // 초기화
+    function init() {
+      renderGenreGrid();
+      renderArtStyleGrid();
+      
+      const saved = localStorage.getItem('webtoon-api-key');
+      if (saved) {
+        apiKey = saved;
+        apiConnected = true;
+        updateApiStatus();
+      }
+    }
+
+    // 단계 이동
+    function goToStep(step) {
+      document.querySelectorAll('.step').forEach(s => s.classList.add('hidden'));
+      const stepEl = document.getElementById('step-' + step);
+      if (stepEl) stepEl.classList.remove('hidden');
+      
+      if (step > 0 && step !== 'loading') {
+        document.getElementById('progress-container').classList.remove('hidden');
+        const progress = step === 6 ? 100 : (step / 6 * 100);
+        document.getElementById('progress-fill').style.width = progress + '%';
+      } else {
+        document.getElementById('progress-container').classList.add('hidden');
+      }
+
+      if (step === 6) {
+        renderFinalOutput();
+        displaySelectedStyle();
+      }
+    }
+
+    function displaySelectedStyle() {
+      const display = document.getElementById('selected-style-display');
+      if (selectedArtStyle) {
+        display.innerHTML = `<div class="style-label">선택된 그림체: <strong>${selectedArtStyle.name}</strong> → ${selectedArtStyle.prompt}</div>`;
+      } else {
+        const customStyle = document.getElementById('custom-art-style').value.trim();
+        if (customStyle) {
+          display.innerHTML = `<div class="style-label">커스텀 그림체: <strong>${customStyle}</strong></div>`;
+        } else {
+          display.innerHTML = `<div class="style-label">그림체: 기본 스타일</div>`;
+        }
+      }
+    }
+
+    // API
+    function showApiModal() {
+      document.getElementById('api-modal').classList.remove('hidden');
+    }
+
+    function hideApiModal() {
+      document.getElementById('api-modal').classList.add('hidden');
+    }
+
+    function connectApi() {
+      const key = document.getElementById('api-key-input').value.trim();
+      if (key) {
+        apiKey = key;
+        apiConnected = true;
+        localStorage.setItem('webtoon-api-key', key);
+        updateApiStatus();
+        hideApiModal();
+      }
+    }
+
+    function updateApiStatus() {
+      const box = document.getElementById('api-box');
+      const status = document.getElementById('api-status');
+      const btn = document.getElementById('api-connect-btn');
+      const startBtn = document.getElementById('start-btn');
+
+      if (apiConnected) {
+        box.classList.add('connected');
+        status.textContent = '연결됨';
+        btn.textContent = '재설정';
+        btn.className = 'btn-secondary';
+        startBtn.disabled = false;
+      }
+    }
+
+    // 장르
+    function renderGenreGrid() {
+      const grid = document.getElementById('genre-grid');
+      grid.innerHTML = OPTIONS.genres.map(g => 
+        `<button class="option-btn" onclick="selectGenre('${g}')">${g}</button>`
+      ).join('');
+    }
+
+    function selectGenre(genre) {
+      selectedGenre = genre;
+      document.getElementById('custom-genre').value = '';
+      document.querySelectorAll('#genre-grid .option-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.textContent === genre);
+      });
+    }
+
+    function clearGenreSelection() {
+      selectedGenre = '';
+      document.querySelectorAll('#genre-grid .option-btn').forEach(btn => {
+        btn.classList.remove('selected');
+      });
+    }
+
+    // AI 분석
+    async function analyzeScript() {
+      const script = document.getElementById('script-input').value.trim();
+      const customGenre = document.getElementById('custom-genre').value.trim();
+      const genre = selectedGenre || customGenre;
+
+      if (!genre || !script) {
+        alert('장르와 대본을 입력해주세요.');
+        return;
+      }
+
+      goToStep('loading');
+
+      const prompt = `당신은 웹툰/애니메이션 캐릭터 디자이너입니다. 다음 대본을 분석해서 JSON 형식으로 결과를 반환해주세요.
+
+장르: ${genre}
+
+대본:
+${script}
+
+다음 형식으로 정확히 반환해주세요 (JSON만 반환, 다른 텍스트 없이):
+{
+  "characters": [
+    {
+      "name": "캐릭터 이름",
+      "nameEn": "Character name in English",
+      "timePeriod": "과거/현재/미래 중 하나",
+      "description": "대본에서 유추한 캐릭터 설명 (한글, 2-3문장)",
+      "descriptionEn": "Character description in English for image prompt",
+      "gender": "남성/여성",
+      "role": "주인공/조연/악역 등",
+      "age": 25,
+      "hairLength": "대머리/스킨헤드/아주 짧은 머리/짧은 머리/귀 덮는 길이/어깨 길이/가슴 길이/허리 길이/엉덩이 길이/무릎 이하 중 선택",
+      "hairLengthEn": "English translation of hair length",
+      "hairStyle": "직모/웨이브/강한 파마/곱슬머리/포니테일/트윈테일/업스타일/반묶음/땋은 머리/삭발 중 선택",
+      "hairStyleEn": "English translation of hair style",
+      "hairColor": "검은색/갈색/금발/빨간색/은색/흰색/파란색/분홍색/보라색/초록색 중 선택",
+      "hairColorEn": "English color name",
+      "eyeShape": "둥근 눈/긴 눈/처진 눈/올라간 눈/반개 눈/큰 눈/작은 눈/날카로운 눈/부드러운 눈 중 선택",
+      "eyeShapeEn": "English translation of eye shape",
+      "eyeColor": "검은색/갈색/파란색/초록색/회색/금색/빨간색/보라색 중 선택",
+      "eyeColorEn": "English color name",
+      "noseShape": "작은 코/높은 코/둥근 코/날카로운 코/넓은 코/들창코/매부리코/일자 코 중 선택",
+      "noseShapeEn": "English translation of nose shape",
+      "mouthShape": "얇은 입술/두꺼운 입술/하트 모양/넓은 입/작은 입/웃는 입/일자 입 중 선택",
+      "mouthShapeEn": "English translation of mouth shape",
+      "clothingStyle": "누더기/비단옷/현대 캐주얼/정장/교복/무협 도복/갑옷/드레스/운동복/잠옷/SF 슈트/마법사 로브 중 선택",
+      "clothingStyleEn": "English translation of clothing style"
+    }
+  ],
+  "backgrounds": [
+    {
+      "name": "배경 이름 (한글)",
+      "nameEn": "Background name in English",
+      "scene": "어떤 장면에서 사용되는지 설명 (한글)",
+      "sceneEn": "Scene description in English",
+      "description": "배경 상세 설명 (한글)",
+      "descriptionEn": "Detailed background description in English for image prompt"
+    }
+  ],
+  "items": [
+    {
+      "name": "아이템 이름 (한글)",
+      "nameEn": "Item name in English",
+      "scene": "어떤 장면에서 사용되는지 설명 (한글)",
+      "sceneEn": "Scene description in English",
+      "description": "아이템 상세 설명 (한글)",
+      "descriptionEn": "Detailed item description in English for image prompt"
+    }
+  ]
+}
+
+중요: 
+- age는 반드시 숫자만 반환하세요 (예: 25, 15, 60 등). "세"를 붙이지 마세요.
+- 모든 항목에 영어 버전(En으로 끝나는 필드)을 반드시 포함해주세요. 영어 필드는 이미지 생성 프롬프트에 사용됩니다.
+- 캐릭터의 외모는 장르와 역할에 맞게 창의적으로 설정해주세요.
+- 같은 인물이 다른 시점(과거/현재/미래)에 등장하면 각각 별도의 캐릭터로 추출하세요.`;
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.9, maxOutputTokens: 4096 }
+            })
+          }
+        );
+
+        const data = await response.json();
+
+        if (data.candidates && data.candidates[0]) {
+          const text = data.candidates[0].content.parts[0].text;
+          const jsonMatch = text.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const result = JSON.parse(jsonMatch[0]);
+            characters = result.characters || [];
+            characters = characters.map(char => ({
+              ...char,
+              age: parseInt(char.age) || 25
+            }));
+            backgrounds = result.backgrounds || [];
+            items = result.items || [];
+            
+            renderCharacterEditList();
+            renderBackgroundList();
+            renderItemList();
+            goToStep(2);
+          }
+        }
+      } catch (error) {
+        console.error('API Error:', error);
+        alert('대본 분석 중 오류가 발생했습니다. API 키를 확인해주세요.');
+        goToStep(1);
+      }
+    }
+
+    // 캐릭터 편집
+    function renderCharacterEditList() {
+      const container = document.getElementById('character-edit-list');
+      container.innerHTML = characters.map((char, idx) => `
+        <div class="char-card">
+          <div class="char-header">
+            <div>
+              <div class="char-name">${char.name}</div>
+              <span class="tag">${char.timePeriod}</span>
+              <span class="tag">${char.role}</span>
+              <span class="tag">${char.gender}</span>
+            </div>
+          </div>
+          <p class="char-desc">${char.description}</p>
+          <div class="divider"></div>
+          
+          <div class="age-row">
+            <span class="attr-label">나이</span>
+            <input type="range" class="age-slider" min="1" max="100" value="${char.age || 25}" 
+              oninput="updateAge(${idx}, this.value)">
+            <input type="number" class="age-input" min="1" max="100" value="${char.age || 25}" 
+              onchange="updateAge(${idx}, this.value)">
+            <span style="color: #888; font-size: 13px;">세</span>
+          </div>
+          <div class="attr-row">
+            <span class="attr-label">머리 길이</span>
+            <span class="attr-value" onclick="openAttrModal(${idx}, 'hairLength', '머리 길이')">${char.hairLength || '미설정'}</span>
+          </div>
+          <div class="attr-row">
+            <span class="attr-label">머리 스타일</span>
+            <span class="attr-value" onclick="openAttrModal(${idx}, 'hairStyle', '머리 스타일')">${char.hairStyle || '미설정'}</span>
+          </div>
+          <div class="attr-row">
+            <span class="attr-label">머리 색상</span>
+            <span class="attr-value" onclick="openAttrModal(${idx}, 'hairColor', '머리 색상')">${char.hairColor || '미설정'}</span>
+          </div>
+          <div class="attr-row">
+            <span class="attr-label">눈 모양</span>
+            <span class="attr-value" onclick="openAttrModal(${idx}, 'eyeShape', '눈 모양')">${char.eyeShape || '미설정'}</span>
+          </div>
+          <div class="attr-row">
+            <span class="attr-label">눈 색상</span>
+            <span class="attr-value" onclick="openAttrModal(${idx}, 'eyeColor', '눈 색상')">${char.eyeColor || '미설정'}</span>
+          </div>
+          <div class="attr-row">
+            <span class="attr-label">코 모양</span>
+            <span class="attr-value" onclick="openAttrModal(${idx}, 'noseShape', '코 모양')">${char.noseShape || '미설정'}</span>
+          </div>
+          <div class="attr-row">
+            <span class="attr-label">입 모양</span>
+            <span class="attr-value" onclick="openAttrModal(${idx}, 'mouthShape', '입 모양')">${char.mouthShape || '미설정'}</span>
+          </div>
+          <div class="attr-row">
+            <span class="attr-label">옷 스타일</span>
+            <span class="attr-value" onclick="openAttrModal(${idx}, 'clothingStyle', '옷 스타일')">${char.clothingStyle || '미설정'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateAge(charIdx, value) {
+      const age = parseInt(value) || 25;
+      characters[charIdx].age = age;
+      const card = document.querySelectorAll('.char-card')[charIdx];
+      if (card) {
+        card.querySelector('.age-slider').value = age;
+        card.querySelector('.age-input').value = age;
+      }
+    }
+
+    function openAttrModal(charIdx, attrKey, attrName) {
+      currentAttrEdit = { charIdx, attrKey };
+      document.getElementById('attr-modal-title').textContent = attrName + ' 선택';
+      
+      const options = OPTIONS[attrKey] || [];
+      const currentValue = characters[charIdx][attrKey];
+      
+      document.getElementById('attr-modal-options').innerHTML = options.map(opt => 
+        `<button class="option-btn ${currentValue === opt ? 'selected' : ''}" onclick="selectAttrOption('${opt}')">${opt}</button>`
+      ).join('');
+      
+      document.getElementById('attr-modal-custom').value = '';
+      document.getElementById('attr-modal').classList.remove('hidden');
+    }
+
+    function selectAttrOption(value) {
+      document.querySelectorAll('#attr-modal-options .option-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.textContent === value);
+      });
+      document.getElementById('attr-modal-custom').value = '';
+    }
+
+    function hideAttrModal() {
+      document.getElementById('attr-modal').classList.add('hidden');
+      currentAttrEdit = null;
+    }
+
+    function confirmAttrModal() {
+      if (!currentAttrEdit) return;
+      
+      const customValue = document.getElementById('attr-modal-custom').value.trim();
+      const selectedBtn = document.querySelector('#attr-modal-options .option-btn.selected');
+      const value = customValue || (selectedBtn ? selectedBtn.textContent : '');
+      
+      if (value) {
+        characters[currentAttrEdit.charIdx][currentAttrEdit.attrKey] = value;
+        // 영어 버전도 업데이트
+        characters[currentAttrEdit.charIdx][currentAttrEdit.attrKey + 'En'] = translateToEnglish(value);
+        renderCharacterEditList();
+      }
+      
+      hideAttrModal();
+    }
+
+    async function regenerateCharacters() {
+      const script = document.getElementById('script-input').value.trim();
+      const customGenre = document.getElementById('custom-genre').value.trim();
+      const genre = selectedGenre || customGenre;
+
+      goToStep('loading');
+
+      const prompt = `당신은 웹툰/애니메이션 캐릭터 디자이너입니다. 다음 대본의 캐릭터들에게 새롭고 다른 외모를 추천해주세요.
+
+장르: ${genre}
+기존 캐릭터 이름: ${characters.map(c => c.name).join(', ')}
+
+대본:
+${script}
+
+기존과 다른 스타일로 외모를 새롭게 설정해주세요. 모든 필드에 영어 버전(En)을 포함해주세요.
+JSON 형식으로 반환:
+{
+  "characters": [
+    {
+      "name": "캐릭터 이름",
+      "nameEn": "English name",
+      "timePeriod": "시점",
+      "description": "설명",
+      "descriptionEn": "English description",
+      "gender": "성별",
+      "role": "역할",
+      "age": 25,
+      "hairLength": "머리 길이",
+      "hairLengthEn": "English",
+      "hairStyle": "머리 스타일",
+      "hairStyleEn": "English",
+      "hairColor": "머리 색상",
+      "hairColorEn": "English",
+      "eyeShape": "눈 모양",
+      "eyeShapeEn": "English",
+      "eyeColor": "눈 색상",
+      "eyeColorEn": "English",
+      "noseShape": "코 모양",
+      "noseShapeEn": "English",
+      "mouthShape": "입 모양",
+      "mouthShapeEn": "English",
+      "clothingStyle": "옷 스타일",
+      "clothingStyleEn": "English"
+    }
+  ]
+}`;
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 1.0, maxOutputTokens: 4096 }
+            })
+          }
+        );
+
+        const data = await response.json();
+        if (data.candidates && data.candidates[0]) {
+          const text = data.candidates[0].content.parts[0].text;
+          const jsonMatch = text.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const result = JSON.parse(jsonMatch[0]);
+            characters = (result.characters || characters).map(char => ({
+              ...char,
+              age: parseInt(char.age) || 25
+            }));
+            renderCharacterEditList();
+          }
+        }
+      } catch (error) {
+        console.error('Error:', error);
+      }
+      
+      goToStep(2);
+    }
+
+    // 배경
+    function renderBackgroundList() {
+      const container = document.getElementById('background-list');
+      container.innerHTML = backgrounds.map((bg, idx) => `
+        <div class="scene-card">
+          <div class="flex-row" style="justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div class="scene-title">${bg.name}</div>
+              <div class="scene-desc"><strong>장면:</strong> ${bg.scene}</div>
+              <div class="scene-desc">${bg.description}</div>
+            </div>
+            <button class="btn-secondary btn-small" onclick="removeBackground(${idx})">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addBackground() {
+      const input = document.getElementById('add-bg-input');
+      const value = input.value.trim();
+      if (value) {
+        backgrounds.push({ 
+          name: value, 
+          nameEn: value,
+          scene: '사용자 추가', 
+          sceneEn: 'User added',
+          description: value,
+          descriptionEn: value
+        });
+        renderBackgroundList();
+        input.value = '';
+      }
+    }
+
+    function removeBackground(idx) {
+      backgrounds.splice(idx, 1);
+      renderBackgroundList();
+    }
+
+    async function regenerateBackgrounds() {
+      const script = document.getElementById('script-input').value.trim();
+      
+      goToStep('loading');
+
+      const prompt = `대본에서 필요한 배경을 다시 추출해주세요.
+
+대본:
+${script}
+
+JSON 형식으로 반환 (영어 필드 필수):
+{
+  "backgrounds": [
+    {
+      "name": "배경 이름",
+      "nameEn": "English name",
+      "scene": "사용 장면",
+      "sceneEn": "Scene in English",
+      "description": "설명",
+      "descriptionEn": "Description in English"
+    }
+  ]
+}`;
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 1.0, maxOutputTokens: 2048 }
+            })
+          }
+        );
+
+        const data = await response.json();
+        if (data.candidates && data.candidates[0]) {
+          const text = data.candidates[0].content.parts[0].text;
+          const jsonMatch = text.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const result = JSON.parse(jsonMatch[0]);
+            backgrounds = result.backgrounds || backgrounds;
+            renderBackgroundList();
+          }
+        }
+      } catch (error) {
+        console.error('Error:', error);
+      }
+      
+      goToStep(3);
+    }
+
+    // 아이템
+    function renderItemList() {
+      const container = document.getElementById('item-list');
+      container.innerHTML = items.map((item, idx) => `
+        <div class="scene-card">
+          <div class="flex-row" style="justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div class="scene-title">${item.name}</div>
+              <div class="scene-desc"><strong>장면:</strong> ${item.scene}</div>
+              <div class="scene-desc">${item.description}</div>
+            </div>
+            <button class="btn-secondary btn-small" onclick="removeItem(${idx})">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addItem() {
+      const input = document.getElementById('add-item-input');
+      const value = input.value.trim();
+      if (value) {
+        items.push({ 
+          name: value, 
+          nameEn: value,
+          scene: '사용자 추가', 
+          sceneEn: 'User added',
+          description: value,
+          descriptionEn: value
+        });
+        renderItemList();
+        input.value = '';
+      }
+    }
+
+    function removeItem(idx) {
+      items.splice(idx, 1);
+      renderItemList();
+    }
+
+    async function regenerateItems() {
+      const script = document.getElementById('script-input').value.trim();
+      
+      goToStep('loading');
+
+      const prompt = `대본에서 필요한 아이템을 다시 추출해주세요.
+
+대본:
+${script}
+
+JSON 형식으로 반환 (영어 필드 필수):
+{
+  "items": [
+    {
+      "name": "아이템 이름",
+      "nameEn": "English name",
+      "scene": "사용 장면",
+      "sceneEn": "Scene in English",
+      "description": "설명",
+      "descriptionEn": "Description in English"
+    }
+  ]
+}`;
+
+      try {
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 1.0, maxOutputTokens: 2048 }
+            })
+          }
+        );
+
+        const data = await response.json();
+        if (data.candidates && data.candidates[0]) {
+          const text = data.candidates[0].content.parts[0].text;
+          const jsonMatch = text.match(/\{[\s\S]*\}/);
+          if (jsonMatch) {
+            const result = JSON.parse(jsonMatch[0]);
+            items = result.items || items;
+            renderItemList();
+          }
+        }
+      } catch (error) {
+        console.error('Error:', error);
+      }
+      
+      goToStep(4);
+    }
+
+    // 그림체 - 20개
+    function renderArtStyleGrid() {
+      const grid = document.getElementById('art-style-grid');
+      grid.innerHTML = OPTIONS.artStyles.map((style, idx) => `
+        <div class="art-style-card" onclick="selectArtStyle(${idx})">
+          <div class="art-style-name">${style.name}</div>
+          <div class="art-style-desc">${style.desc}</div>
+          <div class="art-style-genre">
+            ${style.genres.map(g => `<span class="genre-tag">${g}</span>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectArtStyle(idx) {
+      selectedArtStyle = OPTIONS.artStyles[idx];
+      document.getElementById('custom-art-style').value = '';
+      document.querySelectorAll('.art-style-card').forEach((card, i) => {
+        card.classList.toggle('selected', i === idx);
+      });
+    }
+
+    function clearArtStyleSelection() {
+      selectedArtStyle = null;
+      document.querySelectorAll('.art-style-card').forEach(card => {
+        card.classList.remove('selected');
+      });
+    }
+
+    // 나이 설명 생성
+    function getAgeDescription(age) {
+      if (age <= 5) return `${age} years old toddler`;
+      if (age <= 12) return `${age} years old child`;
+      if (age <= 17) return `${age} years old teenager`;
+      if (age <= 25) return `${age} years old young adult`;
+      if (age <= 40) return `${age} years old adult`;
+      if (age <= 60) return `${age} years old middle-aged`;
+      return `${age} years old elderly`;
+    }
+
+    // 프롬프트 생성 - 완전 영어 (한글 제거)
+    function generateCharPrompt(char) {
+      const customGenre = document.getElementById('custom-genre').value.trim();
+      const genre = selectedGenre || customGenre;
+      const genreEn = translateToEnglish(genre) || genre;
+      const stylePrompt = selectedArtStyle?.prompt || document.getElementById('custom-art-style').value || 'clean digital art style';
+
+      // 영어 버전 우선 사용, 없으면 번역
+      const hairLength = char.hairLengthEn || translateToEnglish(char.hairLength);
+      const hairStyle = char.hairStyleEn || translateToEnglish(char.hairStyle);
+      const hairColor = char.hairColorEn || translateToEnglish(char.hairColor);
+      const eyeShape = char.eyeShapeEn || translateToEnglish(char.eyeShape);
+      const eyeColor = char.eyeColorEn || translateToEnglish(char.eyeColor);
+      const noseShape = char.noseShapeEn || translateToEnglish(char.noseShape);
+      const mouthShape = char.mouthShapeEn || translateToEnglish(char.mouthShape);
+      const clothingStyle = char.clothingStyleEn || translateToEnglish(char.clothingStyle);
+      const genderEn = char.gender === '남성' ? 'male' : 'female';
+
+      const parts = [
+        `${genreEn} webtoon character design`,
+        `${genderEn} character`,
+        getAgeDescription(char.age),
+        hairLength ? `${hairLength}` : '',
+        hairStyle ? `${hairStyle}` : '',
+        hairColor ? `${hairColor} colored hair` : '',
+        eyeShape ? `${eyeShape}` : '',
+        eyeColor ? `${eyeColor} colored eyes` : '',
+        noseShape ? `${noseShape}` : '',
+        mouthShape ? `${mouthShape}` : '',
+        clothingStyle ? `wearing ${clothingStyle}` : '',
+        stylePrompt,
+        'full body character sheet',
+        'front view',
+        'high quality',
+        'detailed illustration'
+      ].filter(Boolean);
+
+      return parts.join(', ');
+    }
+
+    function generateBgPrompt(bg) {
+      const customGenre = document.getElementById('custom-genre').value.trim();
+      const genre = selectedGenre || customGenre;
+      const genreEn = translateToEnglish(genre) || genre;
+      const stylePrompt = selectedArtStyle?.prompt || document.getElementById('custom-art-style').value || 'clean digital art style';
+      const bgName = bg.nameEn || bg.name;
+      const bgDesc = bg.descriptionEn || bg.description;
+      return `${genreEn} webtoon background illustration, ${bgName}, ${bgDesc}, ${stylePrompt}, detailed environment art, atmospheric lighting, high quality`;
+    }
+
+    function generateItemPrompt(item) {
+      const customGenre = document.getElementById('custom-genre').value.trim();
+      const genre = selectedGenre || customGenre;
+      const genreEn = translateToEnglish(genre) || genre;
+      const stylePrompt = selectedArtStyle?.prompt || document.getElementById('custom-art-style').value || 'clean digital art style';
+      const itemName = item.nameEn || item.name;
+      const itemDesc = item.descriptionEn || item.description;
+      return `${genreEn} webtoon item prop design, ${itemName}, ${itemDesc}, ${stylePrompt}, detailed object illustration, isolated on simple background, high quality`;
+    }
+
+    // 최종 출력
+    function renderFinalOutput() {
+      const customGenre = document.getElementById('custom-genre').value.trim();
+      const genre = selectedGenre || customGenre;
+      const output = document.getElementById('final-output');
+      
+      let html = '';
+
+      // 캐릭터
+      html += '<div class="result-section"><h3>캐릭터</h3>';
+      characters.forEach(char => {
+        const prompt = generateCharPrompt(char);
+        const summary = `[${char.name}] (${char.timePeriod}, ${char.role})
+• 나이: ${char.age}세
+• 성별: ${char.gender}
+• 머리: ${char.hairLength}, ${char.hairStyle}, ${char.hairColor}
+• 눈: ${char.eyeShape}, ${char.eyeColor}
+• 코: ${char.noseShape}
+• 입: ${char.mouthShape}
+• 옷: ${char.clothingStyle}`;
+
+        html += `
+          <div class="char-card">
+            <div class="char-header">
+              <div>
+                <div class="char-name">${char.name}</div>
+                <span class="tag">${char.timePeriod}</span>
+                <span class="tag">${char.role}</span>
+                <span class="tag">${char.age}세</span>
+              </div>
+              <button class="btn-secondary btn-small" onclick="copyText(\`${prompt.replace(/`/g, "'").replace(/\\/g, "\\\\")}\`)">프롬프트 복사</button>
+            </div>
+            <div class="summary-block">${summary.replace(/\n/g, '<br>')}</div>
+            <div class="code-block">${prompt}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      // 배경
+      html += '<div class="result-section"><h3>배경</h3>';
+      backgrounds.forEach(bg => {
+        const prompt = generateBgPrompt(bg);
+        html += `
+          <div class="char-card">
+            <div class="char-header">
+              <div>
+                <div class="char-name">${bg.name}</div>
+                <p style="font-size: 13px; color: #888; margin: 4px 0 0;">장면: ${bg.scene}</p>
+              </div>
+              <button class="btn-secondary btn-small" onclick="copyText(\`${prompt.replace(/`/g, "'").replace(/\\/g, "\\\\")}\`)">프롬프트 복사</button>
+            </div>
+            <div class="summary-block">${bg.description}</div>
+            <div class="code-block">${prompt}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      // 아이템
+      html += '<div class="result-section"><h3>아이템</h3>';
+      items.forEach(item => {
+        const prompt = generateItemPrompt(item);
+        html += `
+          <div class="char-card">
+            <div class="char-header">
+              <div>
+                <div class="char-name">${item.name}</div>
+                <p style="font-size: 13px; color: #888; margin: 4px 0 0;">장면: ${item.scene}</p>
+              </div>
+              <button class="btn-secondary btn-small" onclick="copyText(\`${prompt.replace(/`/g, "'").replace(/\\/g, "\\\\")}\`)">프롬프트 복사</button>
+            </div>
+            <div class="summary-block">${item.description}</div>
+            <div class="code-block">${prompt}</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      output.innerHTML = html;
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text);
+      showCopyNotice();
+    }
+
+    function showCopyNotice() {
+      const notice = document.getElementById('copy-notice');
+      notice.classList.add('show');
+      setTimeout(() => notice.classList.remove('show'), 2000);
+    }
+
+    function copyFullSheet() {
+      const customGenre = document.getElementById('custom-genre').value.trim();
+      const genre = selectedGenre || customGenre;
+      const stylePrompt = selectedArtStyle?.prompt || document.getElementById('custom-art-style').value || '';
+
+      let sheet = `====================================
+웹툰 캐릭터 시트
+====================================
+장르: ${genre}
+그림체: ${selectedArtStyle?.name || '커스텀'}
+스타일 프롬프트: ${stylePrompt}
+
+====================================
+캐릭터
+====================================
+`;
+
+      characters.forEach(char => {
+        sheet += `
+[${char.name}] (${char.timePeriod}, ${char.role})
+────────────────────
+• 나이: ${char.age}세
+• 성별: ${char.gender}
+• 머리: ${char.hairLength}, ${char.hairStyle}, ${char.hairColor}
+• 눈: ${char.eyeShape}, ${char.eyeColor}
+• 코: ${char.noseShape}
+• 입: ${char.mouthShape}
+• 옷: ${char.clothingStyle}
+
+[English Image Prompt]
+${generateCharPrompt(char)}
+
+`;
+      });
+
+      sheet += `
+====================================
+배경
+====================================
+`;
+
+      backgrounds.forEach(bg => {
+        sheet += `
+[${bg.name}]
+장면: ${bg.scene}
+설명: ${bg.description}
+
+[English Image Prompt]
+${generateBgPrompt(bg)}
+
+`;
+      });
+
+      sheet += `
+====================================
+아이템
+====================================
+`;
+
+      items.forEach(item => {
+        sheet += `
+[${item.name}]
+장면: ${item.scene}
+설명: ${item.description}
+
+[English Image Prompt]
+${generateItemPrompt(item)}
+
+`;
+      });
+
+      navigator.clipboard.writeText(sheet);
+      showCopyNotice();
+    }
+
+    function downloadJson() {
+      const customGenre = document.getElementById('custom-genre').value.trim();
+      const genre = selectedGenre || customGenre;
+
+      const data = {
+        genre,
+        artStyle: selectedArtStyle || { name: '커스텀', prompt: document.getElementById('custom-art-style').value },
+        characters: characters.map(char => ({
+          ...char,
+          prompt: generateCharPrompt(char)
+        })),
+        backgrounds: backgrounds.map(bg => ({
+          ...bg,
+          prompt: generateBgPrompt(bg)
+        })),
+        items: items.map(item => ({
+          ...item,
+          prompt: generateItemPrompt(item)
+        }))
+      };
+
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'webtoon-sheet.json';
+      a.click();
+    }
+
+    function resetAll() {
+      selectedGenre = '';
+      characters = [];
+      backgrounds = [];
+      items = [];
+      selectedArtStyle = null;
+      document.getElementById('script-input').value = '';
+      document.getElementById('custom-genre').value = '';
+      document.getElementById('custom-art-style').value = '';
+      renderGenreGrid();
+      renderArtStyleGrid();
+    }
+
+    // 시작
+    init();
+  </script>
+</body>
+</html>
